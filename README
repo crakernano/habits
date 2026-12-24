@@ -1,0 +1,267 @@
+# Action Tracker
+
+API REST para registrar acciones y consultar qué días de la semana se han realizado. Diseñada para que un frontend represente dinámicamente cada acción con siete indicadores, uno por día (lunes a domingo).
+
+## Tecnologías
+
+- Python 3.12 y FastAPI
+- PostgreSQL 17
+- SQLAlchemy 2.x (asíncrono) y `asyncpg`
+- Pydantic v2
+- Alembic para migraciones
+- Docker y Docker Compose
+
+## Arquitectura
+
+```text
+action-tracker/
+├── app/
+│   ├── main.py
+│   ├── core/
+│   │   ├── config.py
+│   │   └── database.py
+│   └── features/
+│       └── actions/
+│           ├── models.py
+│           ├── schemas.py
+│           ├── repository.py
+│           ├── service.py
+│           └── router.py
+├── migrations/
+│   ├── env.py
+│   └── versions/
+├── alembic.ini
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── .dockerignore
+├── .gitignore
+└── .env.example
+```
+
+Las responsabilidades se separan en **router** (HTTP), **service** (lógica y transacciones), **repository** (acceso a datos), **models** (SQLAlchemy) y **schemas** (Pydantic).
+
+## Requisitos
+
+- Docker Engine y Docker Compose (plugin `docker compose`).
+- Puertos locales `8000` y `5432` disponibles, o configurados con otros valores.
+
+No es necesario instalar Python ni PostgreSQL en el equipo anfitrión.
+
+## Configuración local
+
+1. Clonar el repositorio y entrar en su directorio.
+2. Crear el fichero local de variables de entorno:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Ajustar los valores de `.env`:
+
+   ```dotenv
+   POSTGRES_DB=action_tracker
+   POSTGRES_USER=action_user
+   POSTGRES_PASSWORD=change_me
+   POSTGRES_PORT=5432
+   API_PORT=8000
+   ```
+
+   Sustituir `change_me` por una contraseña propia. **No subir `.env` al repositorio**: debe estar excluido por `.gitignore`.
+
+4. Validar la configuración y arrancar los servicios:
+
+   ```bash
+   docker compose config --quiet
+   docker compose up -d --build
+   ```
+
+5. Aplicar las migraciones:
+
+   ```bash
+   docker compose run --rm api alembic upgrade head
+   ```
+
+6. Comprobar el estado:
+
+   ```bash
+   docker compose ps
+   docker compose logs -f api
+   ```
+
+La documentación interactiva estará disponible en:
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+- OpenAPI JSON: `http://localhost:8000/openapi.json`
+
+Si cambias `API_PORT`, utiliza ese puerto en las direcciones anteriores.
+
+> **Base de datos existente:** modificar `POSTGRES_USER`, `POSTGRES_PASSWORD` o `POSTGRES_DB` en `.env` no cambia automáticamente las credenciales ni la base de datos de un volumen PostgreSQL ya inicializado. Conserva los valores existentes o realiza una migración administrativa explícita.
+
+## Desarrollo con recarga automática
+
+El servicio `api` monta el directorio local en `/app` y ejecuta Uvicorn con `--reload`. Los cambios en el código Python se reflejan sin reconstruir la imagen.
+
+```bash
+docker compose logs -f api
+```
+
+Si modificas `requirements.txt` o el `Dockerfile`, reconstruye:
+
+```bash
+docker compose up -d --build
+```
+
+## Modelo de datos
+
+### `actions`
+
+Catálogo de acciones:
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | UUID | Identificador de la acción |
+| `name` | VARCHAR(150) | Nombre |
+| `description` | TEXT, nullable | Descripción opcional |
+| `active` | BOOLEAN | Estado de activación |
+| `created_at` | TIMESTAMPTZ | Fecha de creación |
+
+### `action_executions`
+
+Registro de los días en los que se realizó cada acción:
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | UUID | Identificador de la ejecución |
+| `action_id` | UUID, FK | Referencia a `actions.id` |
+| `execution_date` | DATE | Fecha de realización |
+| `created_at` | TIMESTAMPTZ | Fecha de registro |
+
+La restricción única `(action_id, execution_date)` evita duplicar una ejecución de la misma acción en un mismo día. La desactivación de una acción es lógica (`active = false`) y conserva su histórico.
+
+## Endpoints
+
+Base: `/api/v1/actions`
+
+| Método | Ruta | Función |
+| --- | --- | --- |
+| `GET` | `/api/v1/actions` | Listar acciones; filtro opcional `?active=true` o `?active=false` |
+| `POST` | `/api/v1/actions` | Crear una acción |
+| `GET` | `/api/v1/actions/{action_id}` | Consultar una acción por UUID |
+| `PATCH` | `/api/v1/actions/{action_id}` | Actualizar parcialmente una acción |
+| `DELETE` | `/api/v1/actions/{action_id}` | Desactivar una acción sin borrar su histórico |
+| `GET` | `/api/v1/actions/weekly?date=YYYY-MM-DD` | Consultar acciones y ejecuciones de la semana |
+| `PUT` | `/api/v1/actions/{action_id}/executions/{execution_date}` | Marcar una ejecución (idempotente) |
+| `DELETE` | `/api/v1/actions/{action_id}/executions/{execution_date}` | Desmarcar una ejecución (idempotente) |
+
+### Ejemplos
+
+Crear una acción:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/actions \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Crear reporting","description":"Preparar informes"}'
+```
+
+Respuesta esperada: `201 Created`, con el UUID de la nueva acción.
+
+Listar acciones:
+
+```bash
+curl http://localhost:8000/api/v1/actions
+```
+
+Marcar una ejecución (sustituir `<UUID>` por un identificador real):
+
+```bash
+curl -i -X PUT 'http://localhost:8000/api/v1/actions/<UUID>/executions/2026-12-24'
+```
+
+Respuesta esperada: `204 No Content`.
+
+Consultar la semana:
+
+```bash
+curl 'http://localhost:8000/api/v1/actions/weekly?date=2026-12-24'
+```
+
+Ejemplo ilustrativo de respuesta (los datos dependen de la base de datos):
+
+```json
+{
+  "week": {"start": "2026-12-21", "end": "2026-12-27"},
+  "days": [
+    {"date": "2026-12-21", "label": "L"},
+    {"date": "2026-12-22", "label": "M"},
+    {"date": "2026-12-23", "label": "X"},
+    {"date": "2026-12-24", "label": "J"},
+    {"date": "2026-12-25", "label": "V"},
+    {"date": "2026-12-26", "label": "S"},
+    {"date": "2026-12-27", "label": "D"}
+  ],
+  "actions": [
+    {
+      "id": "5069fd19-58a0-4fc1-88a8-abd720000568",
+      "title": "Crear reporting",
+      "days": [false, false, false, true, false, false, false]
+    }
+  ]
+}
+```
+
+En `days`, cada posición corresponde a una fecha del array superior: `true` significa realizada y `false` significa que no hay una ejecución registrada. No distingue todavía entre pendiente, incumplida o no aplicable.
+
+## Migraciones con Alembic
+
+Aplicar migraciones pendientes:
+
+```bash
+docker compose run --rm api alembic upgrade head
+```
+
+Consultar la revisión actual y el historial:
+
+```bash
+docker compose run --rm api alembic current
+docker compose run --rm api alembic history
+```
+
+Después de modificar los modelos, generar y **revisar** una migración antes de aplicarla:
+
+```bash
+docker compose run --rm api alembic revision --autogenerate -m "describe change"
+docker compose run --rm api alembic upgrade head
+```
+
+Los archivos de `migrations/versions/` deben incluirse en Git. No utilizar `Base.metadata.create_all()` como sustituto de las migraciones.
+
+## Operaciones útiles
+
+```bash
+# Estado de los servicios
+docker compose ps
+
+# Logs de la API
+docker compose logs -f api
+
+# Listar tablas en PostgreSQL
+docker compose exec db psql -U action_user -d action_tracker -c '\dt'
+
+# Detener servicios conservando los datos
+docker compose down
+```
+
+**Precaución:** `docker compose down -v` elimina también el volumen de datos de PostgreSQL. No ejecutarlo si necesitas conservar la información.
+
+## Seguridad y versionado
+
+- Mantener `.env` fuera de Git y versionar únicamente `.env.example` sin secretos reales.
+- No publicar credenciales, volcados de base de datos ni certificados privados.
+- El Compose incluido está orientado al desarrollo local; no debe utilizarse directamente como configuración de producción.
+- Antes de desplegar en otro entorno, revisar autenticación, autorización, gestión de secretos y exposición de puertos.
+
+## Estado del proyecto
+
+El usuario ha validado los endpoints principales de creación, consulta, actualización, desactivación y marcado/desmarcado de ejecuciones en su entorno local. Este README documenta el contrato y la configuración acordados; no sustituye una batería de pruebas automatizadas.

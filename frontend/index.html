@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Action Tracker</title>
+    <style>
+        :root {
+            font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+            color: #19263b;
+            background: #f3f6fb
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0
+        }
+
+        .shell {
+            max-width: 1120px;
+            margin: auto;
+            padding: 30px 22px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .logo {
+            background: #2455d6;
+            color: white;
+            border-radius: 13px;
+            padding: 13px;
+            font-weight: 800;
+            font-size: 19px
+        }
+
+        .eyebrow {
+            color: #63738b;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .09em;
+            text-transform: uppercase
+        }
+
+        h1 {
+            margin: 2px 0;
+            font-size: 27px;
+            letter-spacing: -.8px
+        }
+
+        p {
+            color: #63738b;
+            margin: 4px 0
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid #dce4ef;
+            background: white;
+            color: #263a56;
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-weight: 650
+        }
+
+        button:hover {
+            background: #edf3ff
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #9cb8ff;
+            outline-offset: 2px
+        }
+
+        .primary {
+            background: #2455d6;
+            color: white;
+            border-color: #2455d6
+        }
+
+        .primary:hover {
+            background: #1946bf
+        }
+
+        .danger {
+            color: #b72e43
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 26px 0 18px
+        }
+
+        .weeknav {
+            display: flex;
+            gap: 9px;
+            align-items: center
+        }
+
+        .weeknav strong {
+            min-width: 225px;
+            text-align: center
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px
+        }
+
+        .stat,
+        .panel {
+            background: white;
+            border: 1px solid #e2e9f2;
+            border-radius: 17px;
+            box-shadow: 0 4px 18px #20375c08
+        }
+
+        .stat {
+            padding: 18px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 29px;
+            margin-top: 7px
+        }
+
+        .stat span {
+            font-size: 13px;
+            color: #687990
+        }
+
+        .panel {
+            padding: 20px
+        }
+
+        .panelhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .panelhead h2 {
+            font-size: 18px;
+            margin: 0
+        }
+
+        .panelhead .filters {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .filters select {
+            padding: 9px;
+            border: 1px solid #dce4ef;
+            border-radius: 9px;
+            background: white
+        }
+
+        .board {
+            overflow-x: auto
+        }
+
+        .grid {
+            min-width: 690px;
+            display: grid;
+            grid-template-columns: minmax(225px, 1fr) repeat(7, 57px) 43px;
+            gap: 9px;
+            align-items: center
+        }
+
+        .dayhead {
+            text-align: center;
+            color: #70819a;
+            font-size: 12px;
+            font-weight: 700;
+            padding-bottom: 10px
+        }
+
+        .dayhead strong {
+            display: block;
+            font-size: 16px;
+            color: #293b56
+        }
+
+        .today strong {
+            color: #2455d6
+        }
+
+        .row {
+            display: contents
+        }
+
+        .rowname {
+            padding: 13px 0;
+            min-width: 0
+        }
+
+        .rowname strong {
+            display: block;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .rowname small {
+            color: #7d8ba0;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-top: 4px
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            justify-self: center;
+            padding: 0;
+            border-radius: 11px;
+            border: 1px solid #dce4ef;
+            background: #f5f8fc;
+            font-size: 21px;
+            color: transparent
+        }
+
+        .cell.done {
+            background: #d9f8e7;
+            color: #15834c;
+            border-color: #9ee7bb
+        }
+
+        .cell.done:hover {
+            background: #c2efd5
+        }
+
+        .cell:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .edit {
+            padding: 8px 5px;
+            border: none;
+            font-size: 19px;
+            color: #7185a0
+        }
+
+        .empty {
+            padding: 40px 12px;
+            text-align: center;
+            color: #6e7e94
+        }
+
+        .message {
+            margin: 15px 0;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: #eaf1ff;
+            color: #234a94;
+            display: none
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #a52a38
+        }
+
+        .message.show {
+            display: block
+        }
+
+        .foot {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #7d8ba0
+        }
+
+        .dialog {
+            border: 0;
+            border-radius: 18px;
+            box-shadow: 0 25px 80px #0d234555;
+            width: min(440px, calc(100% - 28px));
+            padding: 25px;
+            color: #1c2e46
+        }
+
+        .dialog::backdrop {
+            background: #142b4d85
+        }
+
+        .dialog h2 {
+            margin: 0 0 18px
+        }
+
+        .field {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .field input,
+        .field textarea {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            padding: 11px;
+            border: 1px solid #dce4ef;
+            border-radius: 9px;
+            font: inherit;
+            color: #263a56
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 85px
+        }
+
+        .dialogactions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        .dialogactions .danger {
+            margin-right: auto
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 12px
+        }
+
+        @media(max-width:640px) {
+            .shell {
+                padding: 20px 12px
+            }
+
+            .stats {
+                gap: 8px
+            }
+
+            .stat {
+                padding: 12px
+            }
+
+            .stat b {
+                font-size: 23px
+            }
+
+            .panel {
+                padding: 14px
+            }
+
+            .weeknav strong {
+                min-width: 175px;
+                font-size: 13px
+            }
+
+            h1 {
+                font-size: 23px
+            }
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                background: #111b2b;
+                color: #e7eef9
+            }
+
+            .stat,
+            .panel,
+            .dialog {
+                background: #1c2a3d;
+                border-color: #34455d;
+                color: #e7eef9
+            }
+
+            p,
+            .stat span,
+            .eyebrow,
+            .rowname small,
+            .dayhead,
+            .foot {
+                color: #a5b5c9
+            }
+
+            button,
+            .filters select,
+            .field input,
+            .field textarea {
+                background: #26374d;
+                color: #e7eef9;
+                border-color: #425571
+            }
+
+            .cell {
+                background: #2b3b50;
+                border-color: #465a73
+            }
+
+            .cell.done {
+                background: #164f3c;
+                color: #9ef0be;
+                border-color: #288761
+            }
+
+            .dayhead strong {
+                color: #e7eef9
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="shell">
+        <header class="top">
+            <div class="brand">
+                <div class="logo">✓</div>
+                <div>
+                    <div class="eyebrow">Seguimiento semanal</div>
+                    <h1>Action Tracker</h1>
+                    <p>Pequeñas acciones, progreso visible.</p>
+                </div>
+            </div><button type="button" class="primary" id="add">+ Nueva acción</button>
+        </header>
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+        <section class="toolbar">
+            <div class="weeknav"><button type="button" id="prev" aria-label="Semana anterior">‹</button><strong
+                    id="weekTitle"></strong><button type="button" id="next"
+                    aria-label="Semana siguiente">›</button><button type="button" id="today">Hoy</button></div><button
+                type="button" id="reload">↻ Actualizar</button>
+        </section>
+        <section class="stats">
+            <div class="stat"><span>Acciones activas</span><b id="count">0</b></div>
+            <div class="stat"><span>Realizadas esta semana</span><b id="done">0</b></div>
+            <div class="stat"><span>Progreso semanal</span><b id="progress">0%</b></div>
+        </section>
+        <section class="panel">
+            <div class="panelhead">
+                <h2>Mis acciones</h2>
+                <div class="filters"><label for="filter">Mostrar</label><select id="filter">
+                        <option value="active">Activas</option>
+                        <option value="all">Todas</option>
+                        <option value="inactive">Inactivas</option>
+                    </select></div>
+            </div>
+            <div class="board">
+                <div class="grid" id="grid" aria-live="polite"></div>
+            </div>
+            <div class="foot">Pulsa una casilla para marcar o desmarcar una ejecución. Los cambios se guardan
+                inmediatamente.</div>
+        </section>
+    </main>
+    <dialog id="dialog" class="dialog">
+        <form id="form">
+            <h2 id="dialogTitle">Nueva acción</h2><label class="field">Nombre *<input id="name" required maxlength="150"
+                    autocomplete="off"></label><label class="field">Descripción<textarea
+                    id="description"></textarea></label><label class="toggle" id="activeWrap" hidden><input
+                    type="checkbox" id="active"> Acción activa</label>
+            <div class="dialogactions"><button type="button" id="deactivate" class="danger"
+                    hidden>Desactivar</button><button type="button" id="cancel">Cancelar</button><button type="submit"
+                    class="primary" id="save">Guardar</button></div>
+        </form>
+    </dialog>
+    <script>
+        (() => {
+            'use strict';
+            // Si sirves esta página desde otro origen, configura CORS en FastAPI.
+            const API_BASE = (new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:8000/').replace(/\/$/, '');
+            const root = API_BASE + '/api/v1/actions'; const $ = id => document.getElementById(id);
+            const state = { week: monday(new Date()), actions: [], weekly: [], editing: null, busy: false };
+            function monday(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x }
+            function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x }
+            function iso(d) { return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }
+            function fmt(d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) }
+            function notify(msg, error = false) { const e = $('message'); e.textContent = msg; e.className = 'message show' + (error ? ' error' : '') }
+            function clearMessage() { $('message').className = 'message' }
+            async function request(path, options = {}) { let res; try { res = await fetch(root + path, options) } catch (e) { throw Error('No se puede conectar con la API. Comprueba FastAPI y CORS.') } if (!res.ok) { let text = ''; try { const data = await res.json(); text = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail || data) } catch { } throw Error('HTTP ' + res.status + (text ? ': ' + text : '')) } return res.status === 204 ? null : res.json() }
+            async function refresh() { clearMessage(); try { const [actions, weekly] = await Promise.all([request(''), request('/weekly?date=' + iso(state.week))]); state.actions = actions; state.weekly = weekly.actions || []; render() } catch (e) { notify(e.message, true); render() } }
+            function render() { const start = state.week, end = addDays(start, 6); $('weekTitle').textContent = fmt(start) + ' – ' + fmt(end) + ' ' + end.getFullYear(); const all = state.actions; const active = all.filter(a => a.active); const completed = state.weekly.filter(a => active.some(x => x.id === a.id)).reduce((n, a) => n + a.days.filter(Boolean).length, 0); $('count').textContent = active.length; $('done').textContent = completed; $('progress').textContent = active.length ? Math.round(completed / (active.length * 7) * 100) + '%' : '0%'; const grid = $('grid'); grid.replaceChildren(); grid.append(document.createElement('div')); const now = iso(new Date()); for (let i = 0; i < 7; i++) { const d = addDays(start, i), h = document.createElement('div'); h.className = 'dayhead' + (iso(d) === now ? ' today' : ''); const s = document.createElement('span'); s.textContent = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][i]; const b = document.createElement('strong'); b.textContent = d.getDate(); h.append(s, b); grid.append(h) } grid.append(document.createElement('div')); const filter = $('filter').value; const visible = all.filter(a => filter === 'all' || (filter === 'active' ? a.active : !a.active)); if (!visible.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1/-1'; e.textContent = 'No hay acciones para mostrar. Crea una nueva o cambia el filtro.'; grid.append(e); return } const map = new Map(state.weekly.map(a => [a.id, a])); for (const a of visible) { const label = document.createElement('div'); label.className = 'rowname'; const title = document.createElement('strong'); title.textContent = a.name; const desc = document.createElement('small'); desc.textContent = a.description || (!a.active ? 'Desactivada' : ''); label.append(title, desc); grid.append(label); const days = map.get(a.id)?.days || Array(7).fill(false); for (let i = 0; i < 7; i++) { const date = iso(addDays(start, i)); const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cell' + (days[i] ? ' done' : ''); btn.textContent = days[i] ? '✓' : '·'; btn.setAttribute('aria-label', a.name + ', ' + date + ', ' + (days[i] ? 'realizada' : 'no realizada')); btn.title = date + ' · ' + (days[i] ? 'Desmarcar' : 'Marcar'); btn.disabled = state.busy || !a.active; btn.addEventListener('click', () => toggle(a.id, date, !!days[i])); grid.append(btn) } const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'edit'; edit.textContent = '⋯'; edit.title = 'Editar ' + a.name; edit.setAttribute('aria-label', 'Editar ' + a.name); edit.addEventListener('click', () => openDialog(a)); grid.append(edit) } }
+            async function toggle(id, date, done) { state.busy = true; render(); try { await request('/' + id + '/executions/' + date, { method: done ? 'DELETE' : 'PUT' }); await refresh() } catch (e) { notify(e.message, true) } finally { state.busy = false; render() } }
+            function openDialog(action = null) { state.editing = action; $('dialogTitle').textContent = action ? 'Editar acción' : 'Nueva acción'; $('name').value = action?.name || ''; $('description').value = action?.description || ''; $('active').checked = action?.active ?? true; $('activeWrap').hidden = !action; $('deactivate').hidden = !action?.active; $('dialog').showModal(); $('name').focus() }
+            $('form').addEventListener('submit', async e => { e.preventDefault(); const name = $('name').value.trim(); if (!name) { $('name').focus(); return } const action = state.editing; const payload = { name, description: $('description').value.trim() || null }; if (action) payload.active = $('active').checked; $('save').disabled = true; try { await request(action ? '/' + action.id : '', { method: action ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); $('dialog').close(); await refresh() } catch (err) { notify(err.message, true) } finally { $('save').disabled = false } });
+            $('deactivate').addEventListener('click', async () => { const a = state.editing; if (!a || !confirm('¿Desactivar "' + a.name + '"? Su historial se conservará.')) return; try { await request('/' + a.id, { method: 'DELETE' }); $('dialog').close(); await refresh() } catch (e) { notify(e.message, true) } });
+            $('add').addEventListener('click', () => openDialog()); $('cancel').addEventListener('click', () => $('dialog').close()); $('prev').addEventListener('click', () => { state.week = addDays(state.week, -7); refresh() }); $('next').addEventListener('click', () => { state.week = addDays(state.week, 7); refresh() }); $('today').addEventListener('click', () => { state.week = monday(new Date()); refresh() }); $('reload').addEventListener('click', refresh); $('filter').addEventListener('change', render); refresh();
+        })();
+    </script>
+</body>
+
+</html>
